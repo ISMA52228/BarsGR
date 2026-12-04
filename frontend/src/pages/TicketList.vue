@@ -1,7 +1,28 @@
 <script setup>
+import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import TicketTable from '../components/TicketTable.vue'
-import { applications } from '../ticketsStore'
+import { applications, loadApplications } from '../ticketsStore'
+
+const screen = ref('loading')
+const errorMessage = ref('')
+
+async function refreshApplications() {
+  screen.value = 'loading'
+  errorMessage.value = ''
+
+  try {
+    const items = await loadApplications()
+    screen.value = items.length ? 'data' : 'empty'
+  } catch (error) {
+    screen.value = 'error'
+    errorMessage.value = error.status === 500
+      ? 'Сервер не смог обработать запрос'
+      : 'Нет связи с сервером. Проверьте подключение и повторите попытку.'
+  }
+}
+
+onMounted(refreshApplications)
 </script>
 
 <template>
@@ -18,11 +39,18 @@ import { applications } from '../ticketsStore'
     <section class="panel" aria-labelledby="list-title">
       <div class="panel-heading">
         <h2 id="list-title">Все заявки</h2>
-        <span class="muted">{{ applications.length }} записи</span>
+        <span class="muted" v-if="screen === 'data'">{{ applications.length }} записи</span>
       </div>
-      <TicketTable :items="applications" />
+
+      <p v-if="screen === 'loading'" class="empty-state" role="status">Загрузка заявок…</p>
+      <p v-else-if="screen === 'empty'" class="empty-state">Записей пока нет</p>
+      <div v-else-if="screen === 'error'" class="empty-state" role="alert">
+        <p>{{ errorMessage }}</p>
+        <button class="secondary" type="button" @click="refreshApplications">Повторить</button>
+      </div>
+      <TicketTable v-else :items="applications" />
     </section>
 
-    <p class="note">Демонстрационные данные хранятся в памяти браузера и сбрасываются после перезагрузки страницы.</p>
+    <p class="note">Данные загружаются через API-модуль. Сейчас используется учебный mock.</p>
   </main>
 </template>
