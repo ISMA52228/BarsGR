@@ -1,9 +1,11 @@
 <script setup>
-import { reactive } from 'vue'
-import { useRouter } from 'vue-router'
+import { reactive, ref } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { addApplication } from '../ticketsStore'
 
 const router = useRouter()
+const isSubmitting = ref(false)
+const errorMessage = ref('')
 
 const form = reactive({
   title: '',
@@ -11,9 +13,26 @@ const form = reactive({
   description: ''
 })
 
-function submitForm() {
-  addApplication(form)
-  router.push('/')
+function getErrorMessage(error) {
+  if (error.status === 400) return 'Проверьте поля. Тема заявки должна содержать не менее 5 символов.'
+  if (error.status === 500) return 'Сервер не смог обработать запрос. Попробуйте позже.'
+  return 'Нет связи с сервером. Проверьте подключение и повторите попытку.'
+}
+
+async function submitForm() {
+  if (isSubmitting.value) return
+
+  isSubmitting.value = true
+  errorMessage.value = ''
+
+  try {
+    await addApplication(form)
+    await router.push('/')
+  } catch (error) {
+    errorMessage.value = getErrorMessage(error)
+  } finally {
+    isSubmitting.value = false
+  }
 }
 </script>
 
@@ -36,7 +55,6 @@ function submitForm() {
             v-model.trim="form.title"
             name="title"
             type="text"
-            minlength="5"
             maxlength="80"
             placeholder="Например, заявка на потребительский кредит"
             required
@@ -69,12 +87,29 @@ function submitForm() {
           <small>От 10 до 500 символов</small>
         </div>
 
+        <p v-if="errorMessage" class="form-error" role="alert">{{ errorMessage }}</p>
+
         <div class="actions">
           <RouterLink class="secondary button-link" to="/">Назад</RouterLink>
-          <button class="primary" type="submit">Создать заявку</button>
+          <button class="primary" type="submit" :disabled="isSubmitting">
+            {{ isSubmitting ? 'Создаём…' : 'Создать заявку' }}
+          </button>
         </div>
       </form>
-      <p class="note">Заявка добавляется в общий список. Данные пока не сохраняются на сервере.</p>
+      <p class="note">После успешного ответа сервера заявка появится в общем списке.</p>
     </section>
   </main>
 </template>
+
+<style scoped>
+.form-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+</style>
