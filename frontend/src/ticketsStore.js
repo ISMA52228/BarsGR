@@ -1,23 +1,7 @@
 import { ref } from 'vue'
+import { getTickets, createTicket } from './api/tickets'
 
-export const applications = ref([
-  {
-    id: 1,
-    number: 'CR-2026-001',
-    title: 'Заявка на потребительский кредит',
-    creditProductId: 1,
-    description: 'Анализ заявки на потребительский кредит',
-    status: 'New'
-  },
-  {
-    id: 2,
-    number: 'CR-2026-002',
-    title: 'Заявка на автокредит',
-    creditProductId: 2,
-    description: 'Анализ заявки на автокредит',
-    status: 'InProgress'
-  }
-])
+export const applications = ref([])
 
 export const statusLabels = {
   New: 'Новая',
@@ -26,15 +10,19 @@ export const statusLabels = {
   Cancelled: 'Отменена'
 }
 
-export function addApplication(data) {
-  const id = Math.max(0, ...applications.value.map(item => item.id)) + 1
+export async function loadApplications() {
+  const items = await getTickets()
+  applications.value = items
+  return items
+}
 
-  applications.value.push({
-    id,
-    number: `CR-2026-${String(id).padStart(3, '0')}`,
+export async function addApplication(data) {
+  const created = await createTicket({
     title: data.title,
     creditProductId: Number(data.creditProductId),
-    description: data.description,
-    status: 'New'
+    description: data.description
   })
+
+  applications.value.unshift(created)
+  return created
 }
