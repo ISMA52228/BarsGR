@@ -2,6 +2,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 let nextId = 3
 let forceServerError = false
+let forceNetworkError = false
 
 const tickets = [
   {
@@ -30,8 +31,19 @@ export function setMockForce500(value) {
   forceServerError = Boolean(value)
 }
 
+export function setMockNetworkError(value) {
+  forceNetworkError = Boolean(value)
+}
+
+function throwNetworkErrorIfEnabled() {
+  if (forceNetworkError) {
+    throw new TypeError('Failed to fetch')
+  }
+}
+
 export async function mockGetTickets() {
   await delay(500)
+  throwNetworkErrorIfEnabled()
 
   if (forceServerError) {
     return {
@@ -50,6 +62,7 @@ export async function mockGetTickets() {
 
 export async function mockCreateTicket(body) {
   await delay(500)
+  throwNetworkErrorIfEnabled()
 
   if (!body.title || body.title.trim().length < 5) {
     return {
