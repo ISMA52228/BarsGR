@@ -106,3 +106,40 @@ psql -d barsgr_lab09 -f db/queries.sql
 - `docs/reports/lab-09.md` — отчёт по работе.
 
 В Git не добавляйте пароль PostgreSQL, локальный файл конфигурации или дамп базы с персональными данными.
+
+
+## ЛР10: PostgreSQL и Entity Framework Core
+
+Серверная часть использует EF Core 8 и PostgreSQL через Npgsql. Перед запуском API настройте строку подключения локально:
+
+```powershell
+cd backend
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=barsgr_lab10;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+```
+
+Создайте миграцию и примените её:
+
+```powershell
+dotnet restore
+dotnet tool install --global dotnet-ef --version 8.0.11
+dotnet ef migrations add InitialCreate
+dotnet ef database update
+```
+
+Если `dotnet-ef` уже установлен, обновите его командой `dotnet tool update --global dotnet-ef --version 8.0.11`.
+
+Запуск API:
+
+```powershell
+dotnet run
+```
+
+Маршруты заявок:
+- `GET /api/v1/credit-risk-requests`
+- `GET /api/v1/credit-risk-requests/{id}`
+- `POST /api/v1/credit-risk-requests`
+- `PATCH /api/v1/credit-risk-requests/{id}/assignee`
+- `PATCH /api/v1/credit-risk-requests/{id}/status`
+
+Удаление заявок не предусмотрено. Пароль задаётся через User Secrets и не хранится в репозитории. Каталог `backend/Migrations` создаётся командой EF Core и должен быть закоммичен.
