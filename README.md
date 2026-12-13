@@ -17,129 +17,89 @@
 - Vue 3
 - Vue Router
 - Vite
-- ASP.NET Core
+- ASP.NET Core 8
+- Entity Framework Core 8
 - PostgreSQL
+- JWT Bearer authentication
 
 ## Запуск клиентской части
 
-Требуется установленный Node.js LTS.
+Из папки `frontend` выполните:
 
-Из корневой папки проекта выполните:
-
-```bash
-cd frontend
-npm install
+```powershell
+npm.cmd install
+npm.cmd run dev
 ```
 
-Создайте файл `.env` на основе `.env.example` и укажите адрес:
+Создайте `.env` на основе `.env.example` и задайте адрес API:
 
 ```dotenv
 VITE_API_BASE_URL=http://localhost:5000
 ```
 
-Затем запустите клиент:
-
-```bash
-npm run dev
-```
-
-Откройте адрес, который покажет Vite. По умолчанию это http://localhost:5173.
-
-Основные страницы:
-
-- `/` — список кредитных заявок;
-- `/new` — создание заявки;
-- `/login` — вход в систему.
-
-## Работа с данными
-
-Клиент обращается к функциям `getTickets()` и `createTicket()` из `frontend/src/api/tickets.js`. Для учебной работы включён mock-режим. Переключатель `USE_MOCK` находится в этом же файле.
-
-Mock имитирует ответы API и хранит демонстрационные заявки в памяти браузера. Для работы с реальным сервером установите `USE_MOCK = false` и запустите API по адресу из `.env`.
-
-Файл `.env` не добавляется в Git. В репозитории хранится только `.env.example`.
-
 ## Запуск серверной части
 
-Требуется установленный .NET SDK 8 или новее.
+Требуется .NET SDK 8. Из папки `backend`:
 
-Из корневой папки проекта выполните:
-
-```bash
-cd backend
+```powershell
 dotnet restore
 dotnet run
 ```
 
-API доступен по адресу http://localhost:5000.
+API: http://localhost:5000. Swagger: http://localhost:5000/swagger.
 
-- Swagger: http://localhost:5000/swagger
-- Проверка доступности процесса: http://localhost:5000/health
-- Информация о приложении: http://localhost:5000/info
+## PostgreSQL и EF Core
 
-`/health` проверяет только доступность запущенного процесса (liveness). Успешный ответ не означает, что создание кредитных заявок уже реализовано. Операции с заявками появятся в ЛР8.
-
-На этапе ЛР7 серверный каркас ещё не сохраняет заявки в базе данных. Данные заявок в учебной версии пока находятся в памяти приложения и после перезапуска пропадают.
-
-
-## Работа с PostgreSQL (ЛР9)
-
-Для выполнения SQL-скриптов требуется установленный PostgreSQL и pgAdmin либо утилита `psql`.
-
-Создайте отдельную учебную базу данных, например `barsgr_lab09`. Не используйте служебную базу `postgres` для выполнения лабораторной.
-
-Через `psql` из корня репозитория:
-
-```bash
-createdb barsgr_lab09
-psql -d barsgr_lab09 -f db/schema.sql
-psql -d barsgr_lab09 -f db/seed.sql
-psql -d barsgr_lab09 -f db/queries.sql
-```
-
-Через pgAdmin выполните файлы `db/schema.sql`, `db/seed.sql` и `db/queries.sql` по очереди в Query Tool учебной базы.
-
-Файлы ЛР9:
-- `db/schema.sql` — таблицы, ключи, ограничения и индексы;
-- `db/seed.sql` — тестовые пользователи, кредитные продукты и заявки;
-- `db/queries.sql` — фильтрация, сортировка, JOIN, GROUP BY и проверка CHECK;
-- `docs/reports/lab-09.md` — отчёт по работе.
-
-В Git не добавляйте пароль PostgreSQL, локальный файл конфигурации или дамп базы с персональными данными.
-
-
-## ЛР10: PostgreSQL и Entity Framework Core
-
-Серверная часть использует EF Core 8 и PostgreSQL через Npgsql. Перед запуском API настройте строку подключения локально:
+Строка подключения хранится только в User Secrets:
 
 ```powershell
 cd backend
-dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=barsgr_lab10;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+dotnet user-secrets set "ConnectionStrings:Default" "Host=ВАШ_HOST;Port=5432;Database=postgres;Username=ВАШ_USER;Password=ВАШ_ПАРОЛЬ;SSL Mode=Require"
 ```
 
-Создайте миграцию и примените её:
+Миграции применяются командами:
 
 ```powershell
-dotnet restore
-dotnet tool install --global dotnet-ef --version 8.0.11
-dotnet ef migrations add InitialCreate
+dotnet ef migrations list
 dotnet ef database update
 ```
 
-Если `dotnet-ef` уже установлен, обновите его командой `dotnet tool update --global dotnet-ef --version 8.0.11`.
+Не запускайте `db/schema.sql` на существующей базе приложения: скрипт содержит DROP TABLE. Файлы `db/schema.sql` и `db/seed.sql` предназначены для отдельной учебной базы.
 
-Запуск API:
+## ЛР11. Авторизация и разграничение доступа
+
+Вход реализован через JWT Bearer. Сервер проверяет подпись, срок действия токена, роль пользователя и принадлежность заявки. Пароли обрабатываются `PasswordHasher<User>` из ASP.NET Identity; открытый пароль не сохраняется в PostgreSQL.
+
+Перед первым запуском после применения новой миграции задайте локальные параметры:
 
 ```powershell
-dotnet run
+dotnet user-secrets set "Jwt:Key" "BarsGR-Lab11-Signing-Key-Replace-With-Long-Random-Value-2026"
+dotnet user-secrets set "DemoAccounts:DispatcherPassword" "Passw0rd!"
+dotnet user-secrets set "DemoAccounts:EngineerPassword" "Passw0rd!"
 ```
 
-Маршруты заявок:
-- `GET /api/v1/credit-risk-requests`
-- `GET /api/v1/credit-risk-requests/{id}`
-- `POST /api/v1/credit-risk-requests`
-- `PATCH /api/v1/credit-risk-requests/{id}/assignee`
-- `PATCH /api/v1/credit-risk-requests/{id}/status`
+Это учебные пароли только для локального контура. Не используйте их в других системах и не добавляйте секреты в Git.
 
-Удаление заявок не предусмотрено. Пароль задаётся через User Secrets и не хранится в репозитории. Каталог `backend/Migrations` создаётся командой EF Core и должен быть закоммичен.
+Учебные учётные записи:
+- `dispatcher` — кредитный менеджер; создаёт заявки и назначает аналитиков.
+- `engineer` — кредитный аналитик; меняет статус только назначенных ему заявок.
+
+При старте приложения хэши паролей генерируются PasswordHasher и сохраняются в таблице `users`. Если настройки DemoAccounts не заданы, вход учебных пользователей не выполняется.
+
+### Матрица доступа
+
+- Гость: защищённые запросы возвращают 401.
+- Кредитный менеджер: просмотр, создание заявок и назначение аналитика.
+- Кредитный аналитик: просмотр только назначенных ему заявок и смена их статуса.
+- Руководитель кредитного подразделения: просмотр всех заявок.
+
+### Проверка API
+
+1. `POST /api/v1/auth/login` — получить JWT.
+2. В Swagger нажать Authorize и ввести токен.
+3. Проверить `POST /api/v1/credit-risk-requests` без токена: 401.
+4. Проверить создание от имени инженера: 403.
+5. Проверить смену статуса чужой заявки от имени инженера: 403.
+6. Назначить заявку инженеру от имени диспетчера и проверить успешную смену статуса этим инженером.
+
+Не публикуйте токены, пароли, строки подключения и файлы User Secrets.
