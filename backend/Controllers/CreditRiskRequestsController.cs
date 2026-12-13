@@ -89,7 +89,18 @@ public class CreditRiskRequestsController : ControllerBase
 
         request.AssigneeId = dto.AssigneeId;
         await _db.SaveChangesAsync(cancellationToken);
-        return Ok(request);
+        return Ok(new
+        {
+            request.Id,
+            request.Number,
+            request.Title,
+            request.Description,
+            request.CreditProductId,
+            request.Status,
+            request.CreatedAt,
+            request.CreatedByUserId,
+            request.AssigneeId
+        });
     }
 
     [HttpPatch("{id:int}/status")]
