@@ -35,6 +35,7 @@ npm.cmd run dev
 
 ```dotenv
 VITE_API_BASE_URL=http://localhost:5000
+VITE_USE_MOCK=false
 ```
 
 ## Запуск серверной части
