@@ -7,38 +7,60 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace backend.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261214090000_AddAuthentication")]
-    public partial class AddAuthentication : Migration
+    [Migration("20261213094550_AddAuthenticationFields")]
+    public partial class AddAuthenticationFields : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
-                name: "role", table: "users",
-                type: "character varying(40)", maxLength: 40,
-                nullable: false, defaultValue: "CreditAnalyst");
+                name: "password_hash",
+                table: "users",
+                type: "character varying(500)",
+                maxLength: 500,
+                nullable: false,
+                defaultValue: "");
 
             migrationBuilder.AddColumn<string>(
-                name: "password_hash", table: "users",
-                type: "character varying(500)", maxLength: 500,
-                nullable: false, defaultValue: "");
+                name: "role",
+                table: "users",
+                type: "character varying(40)",
+                maxLength: 40,
+                nullable: false,
+                defaultValue: "CreditAnalyst");
 
-            migrationBuilder.Sql("""
-                UPDATE users
-                SET login = CASE id WHEN 1 THEN 'dispatcher' WHEN 2 THEN 'engineer' ELSE login END,
-                    role = CASE id WHEN 1 THEN 'CreditManager' ELSE 'CreditAnalyst' END
-                WHERE id IN (1, 2);
-                """);
+            migrationBuilder.UpdateData(
+                table: "users",
+                keyColumn: "id",
+                keyValue: 1,
+                columns: new[] { "login", "password_hash", "role" },
+                values: new object[] { "dispatcher", "CONFIGURE_WITH_USER_SECRETS", "CreditManager" });
+
+            migrationBuilder.UpdateData(
+                table: "users",
+                keyColumn: "id",
+                keyValue: 2,
+                columns: new[] { "login", "password_hash", "role" },
+                values: new object[] { "engineer", "CONFIGURE_WITH_USER_SECRETS", "CreditAnalyst" });
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.Sql("""
-                UPDATE users
-                SET login = CASE id WHEN 1 THEN 'asmirnov' WHEN 2 THEN 'mivanova' ELSE login END
-                WHERE id IN (1, 2);
-                """);
             migrationBuilder.DropColumn(name: "password_hash", table: "users");
             migrationBuilder.DropColumn(name: "role", table: "users");
+
+            migrationBuilder.UpdateData(
+                table: "users",
+                keyColumn: "id",
+                keyValue: 1,
+                column: "login",
+                value: "asmirnov");
+
+            migrationBuilder.UpdateData(
+                table: "users",
+                keyColumn: "id",
+                keyValue: 2,
+                column: "login",
+                value: "mivanova");
         }
     }
 }
