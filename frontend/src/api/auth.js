@@ -1,0 +1,33 @@
+const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
+const tokenKey = 'barsgr.jwt'
+
+export function getToken() {
+  return localStorage.getItem(tokenKey)
+}
+
+export function saveToken(token) {
+  localStorage.setItem(tokenKey, token)
+}
+
+export function clearToken() {
+  localStorage.removeItem(tokenKey)
+}
+
+export async function login(credentials) {
+  const response = await fetch(`${baseUrl}/api/v1/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    },
+    body: JSON.stringify(credentials)
+  })
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    const error = new Error(data?.message || 'Не удалось войти. Проверьте логин и пароль.')
+    error.status = response.status
+    throw error
+  }
+  saveToken(data.token)
+  return data
+}
