@@ -26,8 +26,8 @@ async function submitForm() {
   errorMessage.value = ''
 
   try {
-    await addApplication(form)
-    await router.push('/')
+    const created = await addApplication(form)
+    await router.push({ path: '/', query: { createdId: created.id, number: created.number } })
   } catch (error) {
     errorMessage.value = getErrorMessage(error)
   } finally {
@@ -67,8 +67,6 @@ async function submitForm() {
           <select id="creditProductId" v-model="form.creditProductId" name="creditProductId" required>
             <option value="1">Потребительский кредит</option>
             <option value="2">Автокредит</option>
-            <option value="3">Ипотечный кредит</option>
-            <option value="4">Кредитная карта</option>
           </select>
         </div>
 
@@ -113,3 +111,4 @@ button:disabled {
   opacity: .65;
 }
 </style>
+
