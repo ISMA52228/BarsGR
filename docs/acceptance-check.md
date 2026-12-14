@@ -1,21 +1,21 @@
-# Лист приёмки сквозного сценария ЛР12
+# Лист приёмки сквозного сценария ЛР12–13
 
-Сценарий проверяется на одном PostgreSQL: Vue (5173) → ASP.NET Core API (5000) → PostgreSQL. Пароли брать из локального .NET User Secrets, не из репозитория.
+Сценарий: Vue (5173) → ASP.NET Core API (5000) → PostgreSQL. Пароли брать из локального .NET User Secrets, не из репозитория.
 
-| Критерий ЛР1 | Действие в интерфейсе | Network | PostgreSQL |
+| Критерий ЛР1 | Действие в интерфейсе | Network/API | PostgreSQL |
 |---|---|---|---|
-| 1. Создать кредитную заявку | `dispatcher` создаёт заявку, UI показывает её `id` и `number` | `POST /api/v1/credit-risk-requests` → 201; сохранить `id` ответа | Запрос по `id` возвращает ту же заявку |
-| 2. Назначить аналитика | Менеджер выбирает `engineer` и нажимает «Назначить» | `PATCH /api/v1/credit-risk-requests/{id}/assignee` с `assigneeId` → 200 | `assignee_id` соответствует пользователю `engineer` |
-| 3. Перевести заявку в работу | Выйти, войти как `engineer`, нажать «Взять в работу» | `PATCH /api/v1/credit-risk-requests/{id}/status` со статусом `InProgress` → 200 | Статус строки — `InProgress` |
+| 1. Создать кредитную заявку | `dispatcher` создаёт заявку, UI должен показать `id` и `number` | `POST /api/v1/credit-risk-requests` → 201 | Строка с теми же `id` и `number` |
+| 2. Назначить аналитика | Менеджер выбирает `engineer` и нажимает «Назначить» | `PATCH /api/v1/credit-risk-requests/{id}/assignee` → 200 | `assignee_id` соответствует пользователю `engineer` |
+| 3. Перевести заявку в работу | Войти как `engineer`, нажать «Взять в работу» | `PATCH /api/v1/credit-risk-requests/{id}/status` со статусом `InProgress` → 200 | Статус — `InProgress` |
 
-## Последовательность
+## Последовательность для повторного прогона
 
-1. Запустить базу, API и frontend по README. Убедиться, что `VITE_USE_MOCK=false`.
-2. Войти как `dispatcher`, создать заявку и записать отображённые `id` и `number`.
-3. Назначить `engineer`. Проверить ответ PATCH в DevTools → Network.
-4. Выйти, войти как `engineer`, нажать «Взять в работу» и проверить статус ответа.
-5. Выполнить SQL ниже, подставив числовой `id` из UI. Сопоставить и `id`, и `number`.
-6. Перезапустить только API, обновить список и проверить, что та же заявка сохранилась.
+1. Запустить PostgreSQL, API и frontend по README, выставить `VITE_USE_MOCK=false`.
+2. Войти как `dispatcher`, создать заявку и записать `id`/`number`.
+3. Назначить `engineer`; зафиксировать ответ PATCH в DevTools → Network.
+4. Выйти, войти как `engineer`, перевести ту же заявку в работу.
+5. Выполнить SQL ниже с тем же ID.
+6. Перезапустить только API, обновить список и проверить сохранность.
 
 ```sql
 SELECT r.id, r.number, r.title, r.status, r.assignee_id, u.login AS assignee_login
@@ -24,11 +24,22 @@ LEFT JOIN public.users AS u ON u.id = r.assignee_id
 WHERE r.id = <id_из_UI>;
 ```
 
-## Ожидаемый итог
+## Фактический прогон API + PostgreSQL после исправления
 
-В UI, ответах API и SQL один и тот же `id` и `number`; после двух PATCH исполнитель — `engineer`, статус — `InProgress`. После перезапуска API строка остаётся в PostgreSQL.
+Дата: 14.12.2026. ID `13`, номер `CR-2026-4B091377`.
 
-## Результат запуска
+| Критерий / проверка | Факт |
+|---|---|
+| Создать | POST → 201; id 13, номер `CR-2026-4B091377` |
+| Назначить | PATCH → 200; `assignee_id=2`, `login=engineer` |
+| В работу | PATCH → 200; `status=InProgress` |
+| Рестарт API | GET после перезапуска вернул тот же id, номер, assignee и статус |
+| SQL | Вернул `13 / CR-2026-4B091377 / InProgress / 2 / engineer` |
+| Неавторизованный POST | 401 |
+| Чтение чужой заявки аналитиком | 403 |
+| Некорректная тема | 400 |
+| Неизвестный id | 404 |
+| Недопустимый переход статуса | 409 |
 
-Проверки окружения и реальный сквозной прогон заносятся в `docs/reports/lab-12.md`. Не отмечать сценарий выполненным без наблюдаемого результата и фактического id.
+Запросы API выполнялись HTTP-клиентом, а не в браузерном DevTools. Экран `/login` открыт; полный пользовательский сценарий через UI и его скриншоты ещё следует повторить перед очной защитой. Подробности и план репетиции — [`docs/predefense-check.md`](predefense-check.md); отчёт — [`docs/reports/lab-13.md`](reports/lab-13.md).
 
