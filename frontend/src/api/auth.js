@@ -16,18 +16,15 @@ export function clearToken() {
 export async function login(credentials) {
   const response = await fetch(`${baseUrl}/api/v1/auth/login`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(credentials)
   })
   const data = await response.json().catch(() => null)
   if (!response.ok) {
-    const error = new Error(data?.message || 'Не удалось войти. Проверьте логин и пароль.')
+    const error = new Error(data?.message || 'Не удалось войти.')
     error.status = response.status
     throw error
   }
-  saveToken(data.token)
+  saveToken(data.accessToken)
   return data
 }
