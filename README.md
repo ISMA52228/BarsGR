@@ -89,7 +89,7 @@ WHERE r.id = <id_из_UI>;
 
 Ожидаемая запись имеет тот же `number`, `assignee_id` инженера и статус `InProgress`. Перезапустите API и обновите список: запись должна остаться в PostgreSQL.
 
-Таблица трёх критериев ЛР1 и места проверки — в [`docs/acceptance-check.md`](docs/acceptance-check.md). Известные ограничения — в [`docs/known-defects.md`](docs/known-defects.md).
+Таблица трёх критериев ЛР1, результаты API/SQL-повтора и шаги проверки — в [`docs/acceptance-check.md`](docs/acceptance-check.md). Предзащитный чек-лист и план семиминутного демо — в [`docs/predefense-check.md`](docs/predefense-check.md); черновик пояснительной записки — в [`docs/kursovaya-zapiska.md`](docs/kursovaya-zapiska.md); отчёт — в [`docs/reports/lab-13.md`](docs/reports/lab-13.md). Известные дефекты — в [`docs/known-defects.md`](docs/known-defects.md).
 
 ## Роли и демо-пользователи
 
