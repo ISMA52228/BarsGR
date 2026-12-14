@@ -4,21 +4,21 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace backend.Migrations
 {
-    /// <summary>
-    /// Защищает таблицы exposed public schema от прямого доступа через Data API.
-    /// Приложение обращается к БД через серверную роль postgres с BYPASSRLS.
-    /// </summary>
     public partial class EnableRlsOnPublicTables : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql("""
-                REVOKE ALL ON TABLE
-                    public.users,
-                    public.credit_products,
-                    public.credit_risk_requests,
-                    public."__EFMigrationsHistory"
-                FROM PUBLIC, anon, authenticated;
+                DO $$
+                BEGIN
+                    EXECUTE 'REVOKE ALL ON TABLE public.users, public.credit_products, public.credit_risk_requests, public."__EFMigrationsHistory" FROM PUBLIC';
+                    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+                        EXECUTE 'REVOKE ALL ON TABLE public.users, public.credit_products, public.credit_risk_requests, public."__EFMigrationsHistory" FROM anon';
+                    END IF;
+                    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+                        EXECUTE 'REVOKE ALL ON TABLE public.users, public.credit_products, public.credit_risk_requests, public."__EFMigrationsHistory" FROM authenticated';
+                    END IF;
+                END $$;
 
                 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
                 ALTER TABLE public.credit_products ENABLE ROW LEVEL SECURITY;
@@ -29,8 +29,8 @@ namespace backend.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            // Намеренно оставляем RLS включённым при rollback:
-            // снятие защиты снова открыло бы таблицы через Data API.
+            // Keep the hardening in place when rolling back application code.
         }
     }
 }
+

@@ -100,3 +100,32 @@ export async function mockCreateTicket(body) {
     data: created
   }
 }
+
+export async function mockGetAnalysts() {
+  await delay(100)
+  throwNetworkErrorIfEnabled()
+  return [{ id: 2, name: 'Мария Иванова', login: 'engineer', role: 'CreditAnalyst' }]
+}
+
+export async function mockAssignTicket(id, assigneeId) {
+  await delay(100)
+  throwNetworkErrorIfEnabled()
+  const ticket = tickets.find((item) => item.id === Number(id))
+  if (!ticket) throw Object.assign(new Error('Заявка не найдена'), { status: 404 })
+  if (Number(assigneeId) !== 2) throw Object.assign(new Error('Аналитик не найден'), { status: 400 })
+  ticket.assigneeId = Number(assigneeId)
+  return { ...ticket }
+}
+
+export async function mockChangeTicketStatus(id, status) {
+  await delay(100)
+  throwNetworkErrorIfEnabled()
+  const ticket = tickets.find((item) => item.id === Number(id))
+  if (!ticket) throw Object.assign(new Error('Заявка не найдена'), { status: 404 })
+  const allowed = ticket.status === 'New' && status === 'InProgress'
+    || ticket.status === 'InProgress' && status === 'Closed'
+  if (!allowed) throw Object.assign(new Error('Недопустимый переход статуса'), { status: 409 })
+  ticket.status = status
+  return { ...ticket }
+}
+
