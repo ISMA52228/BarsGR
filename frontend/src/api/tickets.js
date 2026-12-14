@@ -1,4 +1,5 @@
 import { mockCreateTicket, mockGetTickets } from './mockTickets'
+import { getToken } from './auth'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
@@ -13,12 +14,13 @@ function createHttpError(status, data) {
 
 async function readResponse(response) {
   const data = await response.json().catch(() => null)
-
-  if (!response.ok) {
-    throw createHttpError(response.status, data)
-  }
-
+  if (!response.ok) throw createHttpError(response.status, data)
   return data
+}
+
+function authHeaders(headers = {}) {
+  const token = getToken()
+  return token ? { ...headers, Authorization: `Bearer ${token}` } : headers
 }
 
 export async function getTickets() {
@@ -27,11 +29,9 @@ export async function getTickets() {
     if (!response.ok) throw createHttpError(response.status, response.data)
     return response.data
   }
-
   const response = await fetch(resourceUrl, {
-    headers: { Accept: 'application/json' }
+    headers: authHeaders({ Accept: 'application/json' })
   })
-
   return readResponse(response)
 }
 
@@ -41,15 +41,13 @@ export async function createTicket(body) {
     if (!response.ok) throw createHttpError(response.status, response.data)
     return response.data
   }
-
   const response = await fetch(resourceUrl, {
     method: 'POST',
-    headers: {
+    headers: authHeaders({
       'Content-Type': 'application/json',
       Accept: 'application/json'
-    },
+    }),
     body: JSON.stringify(body)
   })
-
   return readResponse(response)
 }

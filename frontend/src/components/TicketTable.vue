@@ -16,6 +16,7 @@ defineProps({
         <tr>
           <th>Номер</th>
           <th>Тема заявки</th>
+          <th>Описание</th>
           <th>ID кредитного продукта</th>
           <th>Статус</th>
         </tr>
@@ -24,6 +25,7 @@ defineProps({
         <tr v-for="item in items" :key="item.id">
           <td class="number">{{ item.number }}</td>
           <td>{{ item.title }}</td>
+          <td>{{ item.description }}</td>
           <td>{{ item.creditProductId }}</td>
           <td>
             <span class="status" :class="'status-' + item.status.toLowerCase()">
@@ -32,7 +34,7 @@ defineProps({
           </td>
         </tr>
         <tr v-if="items.length === 0">
-          <td colspan="4" class="empty-state">Заявок пока нет</td>
+          <td colspan="5" class="empty-state">Заявок пока нет</td>
         </tr>
       </tbody>
     </table>
