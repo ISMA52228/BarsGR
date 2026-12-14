@@ -139,6 +139,37 @@
         },
         "url": "{{baseUrl}}/api/v1/credit-risk-requests/{{requestId}}/status"
       }
+    },
+    {
+      "name": "PATCH — недопустимый переход (409)",
+      "description": "Предусловие: войти как engineer (кредитный аналитик), заявка #8 должна иметь статус New и быть назначена этому пользователю. Переход New → Closed запрещён; API отвечает 409.",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Closed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/credit-risk-requests/8/status"
+      }
     }
   ]
 }
