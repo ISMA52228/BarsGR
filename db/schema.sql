@@ -26,7 +26,7 @@ CREATE TABLE credit_risk_requests (
         CHECK (char_length(description) BETWEEN 10 AND 500),
     credit_product_id integer NOT NULL
         REFERENCES credit_products (id) ON UPDATE CASCADE ON DELETE RESTRICT,
-    status text NOT NULL
+    status varchar(16) NOT NULL
         CHECK (status IN ('New', 'InProgress', 'Closed', 'Cancelled')),
     created_at timestamptz NOT NULL DEFAULT now(),
     created_by_user_id integer NOT NULL

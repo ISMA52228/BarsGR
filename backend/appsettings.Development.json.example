@@ -1,0 +1,12 @@
+{
+  "ConnectionStrings": {
+    "Default": "Host=localhost;Port=5432;Database=barsgr;Username=postgres;Password=SET_WITH_USER_SECRETS"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}

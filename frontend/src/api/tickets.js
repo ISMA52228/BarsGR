@@ -1,6 +1,6 @@
 import { mockCreateTicket, mockGetTickets } from './mockTickets'
 
-const USE_MOCK = true
+const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
 const resourceUrl = `${baseUrl}/api/v1/credit-risk-requests`
 
