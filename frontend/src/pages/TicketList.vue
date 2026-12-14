@@ -16,9 +16,13 @@ async function refreshApplications() {
     screen.value = items.length ? 'data' : 'empty'
   } catch (error) {
     screen.value = 'error'
-    errorMessage.value = error.status === 500
-      ? 'Сервер не смог обработать запрос'
-      : 'Нет связи с сервером. Проверьте подключение и повторите попытку.'
+    if (error.status === 400) {
+      errorMessage.value = 'Запрос составлен некорректно. Обновите страницу и повторите попытку.'
+    } else if (error.status === 500) {
+      errorMessage.value = 'Сервер не смог обработать запрос'
+    } else {
+      errorMessage.value = 'Нет связи с сервером. Проверьте подключение и повторите попытку.'
+    }
   }
 }
 
@@ -51,6 +55,6 @@ onMounted(refreshApplications)
       <TicketTable v-else :items="applications" />
     </section>
 
-    <p class="note">Данные загружаются через API-модуль. Сейчас используется учебный mock.</p>
+    <p class="note">Данные загружаются через API-модуль. Режим задаётся в frontend/.env.</p>
   </main>
 </template>
